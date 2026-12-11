@@ -16,8 +16,8 @@ one is refitted, and it is then scored once on a held-out test set of 30 flowers
 
 `iris.csv` — 150 flowers, 50 of each species, four numeric features in centimetres.
 It is the copy of Fisher's iris dataset that ships with scikit-learn, which the task
-explicitly allows as the data source. The Kaggle file linked in the task contains the same
-150 records.
+explicitly allows as the data source. The Kaggle file linked in the task
+(https://www.kaggle.com/datasets/saurabh00007/iriscsv) contains the same 150 records.
 
 ## Results
 
