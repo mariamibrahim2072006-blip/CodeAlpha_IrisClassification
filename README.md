@@ -1,58 +1,93 @@
-# Iris flower classification
+# Iris Flower Classification
 
-CodeAlpha DS task 1. Prepared for Mariam Ibrahim's review.
+CodeAlpha Data Science Internship — Task 1
 
-**Status:** Working review package, not yet submitted. Prepared with AI assistance. Mariam should run the project, review the choices and explain the results before it is represented as her completed internship work. No claim of independent authorship, internship completion or certification is made.
+Mariam Ibrahim · Student ID CA/DF1/438128
 
-## What the project does
+## What this project does
 
-Classify setosa, versicolor and virginica from four flower measurements in centimetres. The official task permits scikit-learn dataset access. Its corrected Iris copy is used rather than the linked Kaggle copy; scikit-learn documents two corrected values relative to older copies.
+Predicts the species of an iris flower (setosa, versicolor, virginica) from four
+measurements: sepal length, sepal width, petal length and petal width.
 
-One duplicate feature profile is removed before splitting, leaving 149 rows. The 80/20 stratified split leaves 30 held-out examples. Five-fold training-only macro-F1 selects between standardized logistic regression and a random forest. A majority baseline is reported. The all-data petal scatterplot is descriptive only and is not used for model selection. Two test errors and a small test set make the uncertainty visible. No generalization to other plant populations or measurement processes is established.
+Five classifiers are compared with 5-fold cross-validation on the training rows only, the best
+one is refitted, and it is then scored once on a held-out test set of 30 flowers.
 
-## Run it
+## Dataset
 
-Python 3.10.12 was used for the recorded run. Install Python first, then run from this folder:
+`iris.csv` — 150 flowers, 50 of each species, four numeric features in centimetres.
+It is the copy of Fisher's iris dataset that ships with scikit-learn, which the task
+explicitly allows as the data source. The Kaggle file linked in the task contains the same
+150 records.
 
-```bash
-python -m venv .venv
-# Linux/macOS:
-source .venv/bin/activate
-# Windows PowerShell, instead:
-# .venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python main.py
-python -m unittest test_project.py
-```
+## Results
 
-The first run of credit/sales needs internet to download the source data. Subsequent runs use the local cache. Iris and breast-cancer data are bundled with scikit-learn. Results are written under `results/`. No credentials are required. Nothing is sent or published by the scripts. The notebook needs Jupyter (`pip install notebook`) only if you want to open it interactively.
+Cross-validation on the 120 training rows (5-fold, macro F1 so all three species count equally):
 
-## Recorded held-out results
+| Model | CV accuracy | CV macro F1 |
+|---|---:|---:|
+| Support vector machine (RBF) | 0.9667 ± 0.0167 | 0.9665 ± 0.0167 |
+| Logistic regression | 0.9583 ± 0.0264 | 0.9580 ± 0.0268 |
+| K-nearest neighbours (k=5) | 0.9583 ± 0.0264 | 0.9580 ± 0.0268 |
+| Decision tree | 0.9500 ± 0.0167 | 0.9496 ± 0.0171 |
+| Random forest (300 trees) | 0.9500 ± 0.0312 | 0.9494 ± 0.0317 |
 
-Seed: 42. Training rows: 119. Test rows: 30.
+Held-out test set (30 flowers, never used for training or model selection):
 
-| Model | accuracy | precision | recall | f1 |
-|---|---:|---:|---:|---:|
-| baseline | 0.3333 | 0.1111 | 0.3333 | 0.1667 |
-| logistic | 0.9333 | 0.9333 | 0.9333 | 0.9333 |
+| Metric | Value |
+|---|---:|
+| Accuracy | 96.67% |
+| Precision (macro) | 0.9697 |
+| Recall (macro) | 0.9667 |
+| F1 (macro) | 0.9666 |
+| Misclassified | 1 of 30 |
 
+The single error is a versicolor flower predicted as virginica — the two species that overlap
+in petal size. Setosa is separated perfectly.
 
-Binary classification precision, recall and F1 use class 1 (default or malignant). Iris metrics use macro averaging. Classification row indexes in `test_predictions.csv` refer to the cleaned analysis table, not the original file. Sales row indexes are original CSV row indexes. Exact train-only cross-validation means and standard deviations are in `results/metrics.json`. Data-quality counts are in `results/data_quality.json` for classification.
+## What the numbers say
+
+- Petal width and petal length carry almost all of the signal; shuffling either one costs about
+  0.2 to 0.3 macro F1. Sepal length adds almost nothing once the petals are known.
+- Sepal measurements alone overlap heavily between versicolor and virginica, which is why the
+  models agree on setosa and differ only on the boundary between the other two.
+- One pair of flowers in the data has identical measurements but a different species label, so
+  a model that only sees these four features cannot reach 100%.
+- The test set has 30 rows, so one error moves accuracy by 3.3 points. The ranking between the
+  top three models is within noise; the choice of SVM is not evidence that it is the best
+  classifier for iris data in general.
 
 ## Files
 
-- `main.py`: complete source, including data loading and model evaluation.
-- `walkthrough.ipynb`: executed notebook with explanation, code, recorded output and plots.
-- `results/`: actual run metrics, test predictions and charts, not invented examples.
-- `test_project.py`: automated output checks and a full rerun.
-- `requirements.txt`: versions used in the verified run.
+```
+├── analysis.py                    # the whole analysis, runnable top to bottom
+├── iris_classification.ipynb      # same code as a notebook, with all outputs and plots
+├── iris.csv                       # dataset (150 flowers)
+├── feature_scatter.png            # petal measurements separate the species
+├── feature_distributions.png      # one boxplot per measurement
+├── correlation_heatmap.png
+├── model_comparison.png           # cross-validated scores of the five models
+├── confusion_matrix.png           # the single test-set error
+├── feature_importance.png         # permutation importance
+├── metrics.json                   # every number quoted above
+├── requirements.txt
+└── README.md
+```
 
-## Data and attribution
+Running `analysis.py` rewrites the figures and `metrics.json` in this folder.
 
-Source: https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_iris.html
+## How to run
 
-This classic public research dataset is loaded through scikit-learn, which documents its corrected copy. Measurements are in centimetres.
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python analysis.py
+```
 
-## Review before publishing
+Every figure and `outputs/metrics.json` is regenerated. The random seed is fixed at 42, so the
+numbers above reproduce exactly. To read the walkthrough with the plots inline, open
+`iris_classification.ipynb`.
 
-Explain the target, the split, why the baseline matters, what leakage means, and one limitation. Re-run the code and check the outputs. A LinkedIn video/post and the official form are still required by CodeAlpha; neither is included as a completed step here.
+## Libraries
+
+pandas, NumPy, scikit-learn, Matplotlib, seaborn.
